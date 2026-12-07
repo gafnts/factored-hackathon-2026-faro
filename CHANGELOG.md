@@ -6,6 +6,11 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Security
+
+- cross-spawn 7.1.2 fixes command and argument injection on Windows ([GHSA-ghv9-86vm-4v8m], critical; [GHSA-m6qr-m48x-3xhh], [GHSA-w3gc-668g-rf8f], high), and minimatch 11.0.10 fixes how its `escape()` output matches and a bypass of its shared matcher cache ([GHSA-c859-jr93-m5j4], moderate; [GHSA-3924-r96c-gp9w], low). Both come in through the web app's ESLint, now 10.16.0 with typescript-eslint 8.74.0, and the site's files are unchanged. minimatch 10.2.6 is gone, so the acceptance of [GHSA-g3hv-75wg-m249] is withdrawn ([#220]).
+- filelock 4.3.0 fixes about 30 flaws in its locks, low and moderate, among them a `ReadWriteLock` that can overwrite another user's files through a directory swap ([GHSA-22wc-j8c9-7gxg], moderate). It comes in only through pre-commit, and the Runtime's zip doesn't carry it ([#219], [#220]).
+
 ## [1.13.0] - 2026-11-15 (Promotion 19)
 
 ### Security
@@ -311,6 +316,8 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#213]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/213
 [#214]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/214
 [#216]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/216
+[#219]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/219
+[#220]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/220
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
@@ -320,3 +327,9 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [GHSA-333x-w4r6-6crp]: https://github.com/advisories/GHSA-333x-w4r6-6crp
 [GHSA-g3hv-75wg-m249]: https://github.com/advisories/GHSA-g3hv-75wg-m249
 [GHSA-mf5v-w3w3-f6cg]: https://github.com/advisories/GHSA-mf5v-w3w3-f6cg
+[GHSA-ghv9-86vm-4v8m]: https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+[GHSA-m6qr-m48x-3xhh]: https://github.com/advisories/GHSA-m6qr-m48x-3xhh
+[GHSA-w3gc-668g-rf8f]: https://github.com/advisories/GHSA-w3gc-668g-rf8f
+[GHSA-c859-jr93-m5j4]: https://github.com/advisories/GHSA-c859-jr93-m5j4
+[GHSA-3924-r96c-gp9w]: https://github.com/advisories/GHSA-3924-r96c-gp9w
+[GHSA-22wc-j8c9-7gxg]: https://github.com/advisories/GHSA-22wc-j8c9-7gxg
