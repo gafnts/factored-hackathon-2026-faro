@@ -118,7 +118,9 @@ describe("a warm-up that fails", () => {
   });
 });
 
-test.each([
+// problemOf takes unknown; left to infer, the column becomes SignInEndedError, which
+// a plain Error matches in shape, and the other rows read as forged instances of it.
+test.each<[unknown, string]>([
   [new SignInEndedError(), "signed_out"],
   [Object.assign(new Error("x"), { code: "daily_limit" }), "daily_limit"],
   [Object.assign(new Error("x"), { code: "unreachable" }), "unreachable"],
