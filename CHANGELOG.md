@@ -6,6 +6,10 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Changed
+
+- The limitations say that the agent follows version 6 of a policy now at version 7, and what a visitor can meet for it: the eleven situations the agent fails (D-018 to D-024), the fixed replies version 7 reworded, and a handoff summary that can name a card its verified facts don't hold. They also say that no work on the agent is planned, since the iteration that would have brought the agent to version 7 was closed on 2026-12-10 without being run ([#230]).
+
 ## [1.14.0] - 2026-12-10 (Promotion 21)
 
 ### Changed
@@ -331,6 +335,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#220]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/220
 [#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
 [#224]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/224
+[#230]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/230
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
