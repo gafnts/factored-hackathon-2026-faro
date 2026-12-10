@@ -6,6 +6,10 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Changed
+
+- The Runtime's zip holds its modules' compiled bytecode, so a new runtime session loads what it imports instead of compiling it on every cold start: on `local`, a new session's warm-up took 4.6 to 6.5 seconds (median 5.1) where it took 6.1 to 8.0 (median 7.2), six sessions each. The zip goes from 44 to 61 MB (152 MB unzipped, of the 250 and 750 AgentCore allows) and is still the same bytes from any checkout; a new Python patch in `mise.toml` now changes it too ([ADR-0004](docs/adr/0004-agent-architecture-on-agentcore.md)'s amendment of 2026-12-10, [#224]).
+
 ## [1.13.1] - 2026-12-09 (Promotion 20)
 
 ### Security
@@ -323,6 +327,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#219]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/219
 [#220]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/220
 [#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
+[#224]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/224
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q

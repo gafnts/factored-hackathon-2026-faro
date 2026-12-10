@@ -4,7 +4,9 @@ The build writes the same bytes on every machine, from uv.lock's arm64 wheels an
 """
 
 import hashlib
+import importlib.util
 import json
+import marshal
 import os
 import re
 import subprocess
@@ -69,6 +71,52 @@ def test_what_the_install_adds_and_bytecode_stay_out(tmp_path: Path) -> None:
         assert archive.namelist() == ["pkg/bin/data.txt", "pkg/m.py"]
 
 
+def test_bytecode_is_the_same_bytes_from_any_checkout(tmp_path: Path) -> None:
+    files = {"main.py": "import pkg.m\n", "pkg/m.py": "def f():\n    return 'm'\n"}
+    zips = []
+    for checkout in ("one", "another/deeper"):
+        source = tree(tmp_path / checkout / "package", files)
+        build.compile_code(source)
+        build.write_zip(source, tmp_path / checkout / "out.zip", compiled=True)
+        zips.append(tmp_path / checkout / "out.zip")
+
+    assert zips[0].read_bytes() == zips[1].read_bytes()
+    with zipfile.ZipFile(zips[0]) as archive:
+        assert archive.namelist() == [
+            "__pycache__/main.cpython-313.pyc",
+            "main.py",
+            "pkg/__pycache__/m.cpython-313.pyc",
+            "pkg/m.py",
+        ]
+
+
+def test_bytecode_is_unchecked_and_carries_its_sources_hash(tmp_path: Path) -> None:
+    # PEP 552's header: the magic number, the flags (1 is hash-based and unchecked), then the source's hash. The
+    # Runtime loads an unchecked file without a look at the source beside it, so only the build can catch a stale one.
+    source = tree(tmp_path / "package", {"pkg/m.py": "def f():\n    return 'm'\n"})
+    build.compile_code(source)
+
+    compiled = Path(importlib.util.cache_from_source(source / "pkg/m.py")).read_bytes()
+    assert compiled[:4] == importlib.util.MAGIC_NUMBER
+    assert int.from_bytes(compiled[4:8], "little") == 1
+    assert compiled[8:16] == importlib.util.source_hash(
+        (source / "pkg/m.py").read_bytes()
+    )
+    assert marshal.loads(compiled[16:]).co_filename == "pkg/m.py"
+
+
+def test_bytecode_comes_only_from_the_pinned_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder()
+    monkeypatch.setattr("platform.python_version", lambda: "3.13.0")
+
+    with pytest.raises(SystemExit, match=r"3\.13\.0, and mise\.toml pins"):
+        build.compile_code(tmp_path, recorder)
+
+    assert not recorder.commands
+
+
 def test_a_record_lists_only_what_its_zip_holds(tmp_path: Path) -> None:
     source = tree(
         tmp_path / "src",
@@ -97,12 +145,15 @@ def test_the_runtime_gets_its_groups_wheels_its_share_and_an_entry_script(
 
     target = build.build_artifact(build.RUNTIME, tmp_path, COMMIT, recorder)
 
-    export, install = recorder.commands
+    export, install, compiled = recorder.commands
     assert export[:2] == ["uv", "export"]
     assert export[export.index("--only-group") + 1] == "agent"
     assert "--no-emit-project" in export
     assert install[:3] == ["uv", "pip", "install"]
     assert list(build.PLATFORM) == install[4 : 4 + len(build.PLATFORM)]
+    # A bare interpreter, since the bytes follow what the compiling process has imported.
+    assert compiled[:5] == [sys.executable, "-I", "-S", "-m", "compileall"]
+    assert compiled[-1] == str(tmp_path / "runtime" / "package")
     with zipfile.ZipFile(target) as archive:
         names = archive.namelist()
         assert archive.read("main.py").decode() == (
@@ -193,6 +244,9 @@ def test_a_version_bump_changes_no_zip(tmp_path: Path) -> None:
         def run(command: Sequence[str]) -> None:
             if list(command[:2]) == ["uv", "export"]:
                 subprocess.run(command, check=True, cwd=project)
+                return
+            if command[0] != "uv":
+                build.run(command)
                 return
             requirements = Path(command[list(command).index("-r") + 1])
             listed = requirements.read_text(encoding="utf-8")
