@@ -1,8 +1,10 @@
 """
 Builds what Terraform deploys into build/ (ADR-0004, Deployment): a zip each for the Runtime and the Lambdas, with the
-Linux arm64 wheels its dependency group locks in uv.lock and its share of this package. Every zip is the same bytes on
-every machine and from any checkout, so a plan shows a change only when the code or a locked version changed. The
-Runtime's entry script names the commit that last changed its share, which the execution record stamps on every turn.
+Linux arm64 wheels its dependency group locks in uv.lock and its share of this package. The Runtime's zip also holds
+every module's bytecode, so a new session doesn't compile what it imports. Every zip is the same bytes on every machine
+and from any checkout, so a plan shows a change only when the code or a locked version changed, or, for the Runtime,
+the Python that compiles it (mise.toml). The Runtime's entry script names the commit that last changed its share, which
+the execution record stamps on every turn.
 The zips' SHA-256 go to build/SHA256SUMS, which a release lists (ADR-0009). It also rewrites the Gateway's tool
 definitions, which are committed so that CI can lint the stack without a build.
 """
@@ -10,9 +12,11 @@ definitions, which are committed so that CI can lint the stack without a build.
 import csv
 import hashlib
 import json
+import platform
 import shutil
 import subprocess
 import sys
+import tomllib
 import zipfile
 from collections.abc import Callable, Container, Sequence
 from dataclasses import dataclass
@@ -47,6 +51,7 @@ class Artifact:
     code: tuple[str, ...]
     group: str | None = None
     entry: str | None = None
+    compiled: bool = False
 
 
 # Each zip's share of this package, under src/faro: the packages its entry points import, with the files they read.
@@ -55,6 +60,7 @@ RUNTIME = Artifact(
     ("agent", "contracts", "masking.py", "policy", "tools"),
     group="agent",
     entry="from faro.agent.app import main\n\nmain({app_version!r})\n",
+    compiled=True,
 )
 ARTIFACTS = (
     RUNTIME,
@@ -118,9 +124,32 @@ def copy_code(artifact: Artifact, package: Path, git: Git = git) -> None:
             shutil.copyfile(source, target)
 
 
-def packaged(path: Path, root: Path) -> bool:
+def compile_code(package: Path, run: Run = run) -> None:
+    """
+    Bytecode beside every module, from the Python mise.toml pins: another patch may write other bytes, and a .venv
+    made before a new pin still runs the old one. It is hash-based (PEP 552), since a timestamp differs by machine, and
+    unchecked, since a deployed zip's source can't change under it. Each file records its path within the zip, not the
+    building machine's. A bare interpreter writes it: the bytes follow what the compiling process has imported.
+    """
+    pinned = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))["tools"]
+    if platform.python_version() != pinned["python"]:
+        raise SystemExit(
+            f"the build runs on Python {platform.python_version()}, and mise.toml pins "
+            f"{pinned['python']}: make .venv again on the pinned one"
+        )
+    run(
+        [sys.executable, "-I", "-S", "-m", "compileall", "-q", "-f"]
+        + ["--invalidation-mode", "unchecked-hash", "-s", str(package), str(package)]
+    )
+
+
+def packaged(path: Path, root: Path, compiled: bool = False) -> bool:
     parts = path.relative_to(root).parts
-    return path.is_file() and parts[0] not in INSTALLED and "__pycache__" not in parts
+    return (
+        path.is_file()
+        and parts[0] not in INSTALLED
+        and (compiled or "__pycache__" not in parts)
+    )
 
 
 def recorded(record: bytes, names: Container[str]) -> bytes:
@@ -136,11 +165,11 @@ def recorded(record: bytes, names: Container[str]) -> bytes:
     return "".join(kept).encode()
 
 
-def write_zip(source: Path, target: Path) -> None:
+def write_zip(source: Path, target: Path, compiled: bool = False) -> None:
     files = {
         path.relative_to(source).as_posix(): path
         for path in sorted(source.rglob("*"))
-        if packaged(path, source)
+        if packaged(path, source, compiled)
     }
     target.unlink(missing_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -196,8 +225,10 @@ def build_artifact(
         (package / "main.py").write_text(
             artifact.entry.format(app_version=version), encoding="utf-8"
         )
+    if artifact.compiled:
+        compile_code(package, run)
     target = out / f"{artifact.name}.zip"
-    write_zip(package, target)
+    write_zip(package, target, artifact.compiled)
     return target
 
 
