@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_each_accepted_advisory_has_a_reason_and_an_end_within_90_days() -> None:
-    accepted = tomllib.loads((ROOT / "osv-scanner.toml").read_text())["IgnoredVulns"]
+    config = tomllib.loads((ROOT / "osv-scanner.toml").read_text())
+    accepted = config.get("IgnoredVulns", [])
     latest = datetime.date.today() + datetime.timedelta(days=90)
     for entry in accepted:
         assert entry["reason"].strip(), entry["id"]

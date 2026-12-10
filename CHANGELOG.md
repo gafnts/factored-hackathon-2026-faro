@@ -8,6 +8,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ### Security
 
+- opentelemetry-api 1.45.2 fixes the denial of service through slow `traceparent` parsing ([GHSA-mf5v-w3w3-f6cg], moderate), so its acceptance is withdrawn and no advisory is accepted now. It comes with ADOT 0.24.0, since 0.22.0 required the API at exactly 1.45.1, and the rest of the OpenTelemetry packages ADOT pins move with it, the SDK to 1.45.2; the Runtime's zip carries them. The Runtime takes only its X-Ray exporter from ADOT and instruments no library, so ADOT's changes to its instrumentations don't reach it ([#221]).
 - cross-spawn 7.1.2 fixes command and argument injection on Windows ([GHSA-ghv9-86vm-4v8m], critical; [GHSA-m6qr-m48x-3xhh], [GHSA-w3gc-668g-rf8f], high), and minimatch 11.0.10 fixes how its `escape()` output matches and a bypass of its shared matcher cache ([GHSA-c859-jr93-m5j4], moderate; [GHSA-3924-r96c-gp9w], low). Both come in through the web app's ESLint, now 10.16.0 with typescript-eslint 8.74.0, and the site's files are unchanged. minimatch 10.2.6 is gone, so the acceptance of [GHSA-g3hv-75wg-m249] is withdrawn ([#220]).
 - filelock 4.3.0 fixes about 30 flaws in its locks, low and moderate, among them a `ReadWriteLock` that can overwrite another user's files through a directory swap ([GHSA-22wc-j8c9-7gxg], moderate). It comes in only through pre-commit, and the Runtime's zip doesn't carry it ([#219], [#220]).
 
@@ -318,6 +319,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#216]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/216
 [#219]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/219
 [#220]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/220
+[#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
