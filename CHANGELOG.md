@@ -6,6 +6,8 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+## [1.13.1] - 2026-12-09 (Promotion 20)
+
 ### Security
 
 - opentelemetry-api 1.45.2 fixes the denial of service through slow `traceparent` parsing ([GHSA-mf5v-w3w3-f6cg], moderate), so its acceptance is withdrawn and no advisory is accepted now. It comes with ADOT 0.24.0, since 0.22.0 required the API at exactly 1.45.1, and the rest of the OpenTelemetry packages ADOT pins move with it, the SDK to 1.45.2; the Runtime's zip carries them. The Runtime takes only its X-Ray exporter from ADOT and instruments no library, so ADOT's changes to its instrumentations don't reach it ([#221]).
@@ -246,6 +248,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judged.
 
+[1.13.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.1
 [1.13.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.0
 [1.12.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.12.0
 [1.11.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.11.0
