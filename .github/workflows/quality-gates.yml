@@ -34,12 +34,11 @@ jobs:
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
           restore-keys: pre-commit-${{ runner.os }}-
 
-      # Child modules have no lock file; the second variable lets their init use the cache.
+      # Only the roots are initialized, and their locks have the runner's hashes, which is all the cache asks for.
       - name: Enable Terraform's provider cache
         run: |
           mkdir -p ~/.terraform.d/plugin-cache
           echo "TF_PLUGIN_CACHE_DIR=$HOME/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
-          echo "TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=1" >> "$GITHUB_ENV"
 
       # Cache entries are immutable: each run saves its own key and restores the newest.
       - name: Restore Terraform's providers and mypy's cache

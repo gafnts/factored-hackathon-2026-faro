@@ -20,8 +20,6 @@ htmlcov/
 
 # Terraform
 .terraform/
-# Written by the validate hook; only the roots' are committed
-infra/modules/*/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 crash.log

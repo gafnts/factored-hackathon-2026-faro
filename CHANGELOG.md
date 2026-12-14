@@ -6,6 +6,10 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Security
+
+- The validate hook initializes Terraform in its three roots only, read-only against each root's lock file, and validates the modules through `infra/` ([ADR-0008](docs/adr/0008-pin-toolchain-by-layer.md), amended). Before, it ran `terraform init` in each module's folder, where no lock applies, so the modules were validated with the registry's newest AWS provider, whatever the locks named: the one install the week-old rule didn't reach, on our machines and in the quality gates. We found it on 2026-12-11, checking the project against the breach of HashiCorp's CI (HCSEC-2026-64, from 2026-12-05); every deploy had followed the roots' locks, and the provider releases involved predate the breach. `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE` leaves `quality-gates.yml`, and the modules' lock files leave `.gitignore`, since nothing writes them now: in a checkout that ran the old hook, delete what it left with `find infra/modules \( -name .terraform -o -name .terraform.lock.hcl \) -prune -exec rm -rf {} +`. A module that `infra/` doesn't call is no longer validated, and a push that changes only a module is validated by `make check` and CI, not by the pre-push hook ([#232]).
+
 ### Changed
 
 - The limitations say that the agent follows version 6 of a policy now at version 7, and what a visitor can meet for it: the eleven situations the agent fails (D-018 to D-024), the fixed replies version 7 reworded, and a handoff summary that can name a card its verified facts don't hold. They also say that no work on the agent is planned, since the iteration that would have brought the agent to version 7 was closed on 2026-12-10 without being run ([#230]).
@@ -336,6 +340,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
 [#224]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/224
 [#230]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/230
+[#232]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/232
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q

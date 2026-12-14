@@ -25,4 +25,4 @@ The stack's modules, each headed by the decision it builds:
 | `suites` | The role the integration and browser suites run under |
 | `site` | The web app's bucket and CloudFront distribution, with the console API under `/api` |
 
-The roots' lock files and backend files are committed; the modules' lock files are not. `make backend` regenerates the backend files from the account, and `make lock` the lock files.
+The roots' lock files and backend files are committed; the modules have no lock files, since Terraform is initialized in the roots only ([ADR-0008](../docs/adr/0008-pin-toolchain-by-layer.md)). `make backend` regenerates the backend files from the account, and `make lock` the lock files.
