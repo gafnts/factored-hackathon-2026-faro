@@ -6,6 +6,8 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+## [1.15.0] - 2026-12-15 (Promotion 22)
+
 ### Security
 
 - The validate hook initializes Terraform in its three roots only, read-only against each root's lock file, and validates the modules through `infra/` ([ADR-0008](docs/adr/0008-pin-toolchain-by-layer.md), amended). Before, it ran `terraform init` in each module's folder, where no lock applies, so the modules were validated with the registry's newest AWS provider, whatever the locks named: the one install the week-old rule didn't reach, on our machines and in the quality gates. We found it on 2026-12-11, checking the project against the breach of HashiCorp's CI (HCSEC-2026-64, from 2026-12-05); every deploy had followed the roots' locks, and the provider releases involved predate the breach. `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE` leaves `quality-gates.yml`, and the modules' lock files leave `.gitignore`, since nothing writes them now: in a checkout that ran the old hook, delete what it left with `find infra/modules \( -name .terraform -o -name .terraform.lock.hcl \) -prune -exec rm -rf {} +`. A module that `infra/` doesn't call is no longer validated, and a push that changes only a module is validated by `make check` and CI, not by the pre-push hook ([#232]).
@@ -264,6 +266,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judged.
 
+[1.15.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.15.0
 [1.14.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.14.0
 [1.13.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.1
 [1.13.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.0
