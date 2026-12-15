@@ -1,6 +1,6 @@
 # Limitations, production readiness, and remaining risks
 
-What Faro can't claim, what the data and the evaluation leave out, what a bank would still have to build, and the risks we accepted to ship a prototype in ten days and still carry (SCP-07, SCP-08, OPS-11). The [evaluation report](report.md) holds the results this page qualifies, which are the submission's measurement ([its study](studies/held-out-1.md)); where the method has changed since, the item says so. The [product brief](../product/brief.md#out-of-scope) holds what Faro doesn't do by design.
+What Faro can't claim, what the data and the evaluation leave out, what a bank would still have to build, and the risks we accepted to ship a prototype in ten days and still carry (SCP-07, SCP-08, OPS-11). The [evaluation report](report.md) holds the results this page qualifies, which are the submission's measurement ([its study](studies/held-out-1.md)); where the method has changed since, the item says so. Where an item names a next step or a next set, it is what we would do, not work under way: no work on the agent is planned ([below](#the-agent-follows-version-6-of-the-policy)). The [product brief](../product/brief.md#out-of-scope) holds what Faro doesn't do by design.
 
 ## The data (SCP-07)
 
@@ -30,6 +30,16 @@ What Faro can't claim, what the data and the evaluation leave out, what a bank w
 - **The live language check and the "by place" card read** (an answer that names a card by its position in the list, 8 of 8) were measured on the development answers the prompts were tuned on.
 - **A conversation resumed after the Runtime's 15-minute idle timeout** is documented by AWS and not exercised by any case.
 
+## The agent follows version 6 of the policy
+
+The [policy](../policy/card-support.md) is at version 7 since 2026-11-02. The agent on the prototype follows version 6, and stamps 6 in every execution record and handoff. Version 7 was written ahead of the code, from two conversations on the prototype and the freeze's open findings: the oracle and the development sets follow it, and the agent was to follow in an iteration that we closed on 2026-12-10 without running it. No work on the agent is planned: Faro stays open and gets dependency updates and security fixes. The report's next steps are what we would do, not work under way, and the held-out set drawn for that iteration stays sealed and unplayed ([its study](studies/held-out-2.md) still describes the play that was planned).
+
+A visitor can therefore meet what version 7 set out to change:
+
+- **What the development sets show.** They hold eleven situations that version 7 added, and the agent fails them; D-018 to D-024 in the [disagreement log](disagreements.md) name each with its cases. A message that answers nothing at the agent's question gets the list of what the chat does, and the question can repeat without end. A customer who says the charge is on another card is asked which charge again, about the first card. A charge reported again after its case is filed gets a second case, and a complaint sent at a charge's question gets a case of its own beside the dispute's. A complaint sent while the confirm control shows either ends the confirmation, so the block is lost, or reaches nobody. D-017 holds two readings that the policy has made clear since and the agent still makes. Where an entry says that the agent follows, it describes the iteration we didn't run.
+- **The fixed replies, which no case grades.** The pointer to the confirm control, sent when a customer types while it shows, is the same sentence each time and doesn't name the control's buttons. From the second, it also offers a person, except for a charge, where it adds nothing: it doesn't say again that the bank reviews the charge whether or not the card is blocked (POL-36). The reply to a handoff gives the case's reference and doesn't say what the case is about (POL-45).
+- **A handoff's summary can name a card that its verified facts don't hold.** The model writes the summary from the customer's words, and the agent checks that text's length and form, not whether it agrees with the facts filed beside it. The grader checks it since 2026-11-02 ([ADR-0011](../adr/0011-pre-registered-studies.md#grading-by-code)); the agent doesn't refuse it. Only staff read a summary.
+
 ## Designed and not built
 
 Each is a stated gap, with where its design lives:
@@ -47,7 +57,7 @@ Faro is a prototype on a frozen snapshot, deployed end to end on AWS (AgentCore 
 - **The tools mock the bank's systems of record** over the snapshot and write to a sandbox. What each stands in for, and what replacing it takes, is in [ADR-0004](../adr/0004-agent-architecture-on-agentcore.md#the-tools-as-the-seam-to-the-banks-systems); the policy's facts and the handoff schema don't change with it.
 - **Quotas.** A model provider's applied quota on an account, not a documented limit, binds first under this bank's traffic; requesting it before a launch and deciding what the agent does when throttled are decisions 17 to 19 of ADR-0004.
 - **One alarm's threshold.** The fallback-share alarm fires at 20% of checked replies over an hour, a figure with no data behind it; it is to be set from a measured share ([ADR-0004](../adr/0004-agent-architecture-on-agentcore.md#operations)).
-- **The findings above.** D-013 was fixed in code after the freeze; D-010 to D-012, D-014, and D-015 are the report's [next steps](report.md#what-we-would-do-next).
+- **The findings above.** D-013 was fixed in code after the freeze; D-010 to D-012, D-014, and D-015 are the report's [next steps](report.md#what-we-would-do-next), and D-017 to D-024 are what the agent doesn't do of the policy's version 7 ([above](#the-agent-follows-version-6-of-the-policy)).
 
 ## Risks accepted in the scaffold (OPS-11)
 

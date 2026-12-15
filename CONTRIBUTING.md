@@ -509,6 +509,8 @@ After adding a module or bumping a provider version, regenerate the lock files s
 make lock
 ```
 
+Terraform is initialized in the roots only (`infra/`, `infra/iam/`, and `infra/dataset/`), and each root's lock file names the provider it runs on; `infra/`'s covers every module. The validate hook runs in the roots, with each lock read-only, and checks the modules through `infra/`, so don't run `terraform init` inside a module's folder: no lock applies there, and Terraform takes the registry's newest provider, however young ([ADR-0008](docs/adr/0008-pin-toolchain-by-layer.md)). Two things follow. A module that `infra/` doesn't call yet is read by tflint and trivy, and not validated. And a push that changes only a module isn't validated by the pre-push hook, which sees no changed file in a root: `make check` and CI validate it.
+
 ### Evaluate
 
 The evaluation ([ADR-0005](docs/adr/0005-offline-scenario-evaluation.md)) plays scripted conversations and grades them by code against an oracle; [docs/evaluation/](docs/evaluation/) holds the report, the results, the limitations, the sets' manifests, the reported runs, and the disagreement log. The targets read the last `make pipeline` build and write under `data/evaluation/`, printing counts and never an ID, a reply, or a token:
@@ -581,6 +583,7 @@ Run `make doctor` first; most setup problems show up there.
 | The deploy workflow's plan and apply jobs show as skipped | The repository variables from [step 3.5](#35-connect-github) aren't set yet. |
 | CI fails with `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The roles trust another repository's OIDC subject, or the repository was renamed since the last `make iam-apply`. `make doctor` compares `iam.tfvars` with your repository; fix the value, then `make iam-apply`. |
 | CI's `terraform init` fails on provider checksums | The lock files lack hashes for linux/amd64. Run `make lock` and commit them. |
+| The validate hook fails with `Provider dependency changes detected` | Its init reads the lock files and never writes them, and a root or a module now asks for a provider its root's lock doesn't name. Run `make lock` and commit it. |
 | A hook passes on commit but fails in CI | Commit hooks only see changed files. Run `make check`, which runs both stages on every file, as CI does. |
 | `make data` says files are missing or don't match the lock | A file under `data/snapshots/` was deleted or edited. Run `make data FROM=<folder>` with your copy; it copies only those files. |
 | `make data FROM=<folder>` says the folder doesn't hold the snapshot | `FROM` points at the wrong folder (often the one above it), or at another publication of the dataset. Point it at the folder that holds `customers.csv`. |
@@ -678,7 +681,7 @@ Each layer of the toolchain is pinned in one file, which whatever installs that 
 | mise | `version` in `.github/actions/toolchain/action.yml` for CI, and `min_version` in `mise.toml` for yours |
 | Python dependencies | `uv.lock`, and only releases a week old (`exclude-newer` in `pyproject.toml`) |
 | Web dependencies | Exact versions in `web/package.json`, locked in `web/pnpm-lock.yaml`, and only releases a week old (`web/pnpm-workspace.yaml`) |
-| AWS provider | An exact version in `infra/terraform.tf`, which Dependabot bumps (the `iam` and `dataset` roots take `~> 6.0`), and `.terraform.lock.hcl` in each root (linux/amd64, darwin/amd64, darwin/arm64) |
+| AWS provider | An exact version in `infra/terraform.tf`, which Dependabot bumps (the `iam` and `dataset` roots take `~> 6.0`), and `.terraform.lock.hcl` in each root (linux/amd64, darwin/amd64, darwin/arm64); a module's `>=` is a guard, since Terraform is initialized in the roots only |
 | tflint's AWS ruleset | `.tflint.hcl` |
 | What the Runtime and the Lambdas run | The `agent` and `tools` dependency groups in `uv.lock`, built for Linux arm64 by `make build` |
 | Dataset snapshot | `dataset.lock` |
