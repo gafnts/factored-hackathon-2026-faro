@@ -8,6 +8,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ### Security
 
+- The validate hook initializes Terraform in its three roots only, read-only against each root's lock file, and validates the modules through `infra/` ([ADR-0008](docs/adr/0008-pin-toolchain-by-layer.md), amended). Before, it ran `terraform init` in each module's folder, where no lock applies, so the modules were validated with the registry's newest AWS provider, whatever the locks named: the one install the week-old rule didn't reach, on our machines and in the quality gates. We found it on 2026-12-11, checking the project against the breach of HashiCorp's CI (HCSEC-2026-64, from 2026-12-05); every deploy had followed the roots' locks, and the provider releases involved predate the breach. `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE` leaves `quality-gates.yml`, and the modules' lock files leave `.gitignore`, since nothing writes them now: in a checkout that ran the old hook, delete what it left with `find infra/modules \( -name .terraform -o -name .terraform.lock.hcl \) -prune -exec rm -rf {} +`. A module that `infra/` doesn't call is no longer validated, and a push that changes only a module is validated by `make check` and CI, not by the pre-push hook ([#232]).
 - orjson 3.12.0's four advisories are accepted until 2027-01-15, since no release fixes them: a key substitution through hash collisions in `loads()` ([PYSEC-2026-4403]), two heap overflows in `dumps()` ([PYSEC-2026-4404], [PYSEC-2026-4406]), and a use-after-free in `loads()` on a released memoryview ([PYSEC-2026-4405]). orjson comes in through `langgraph-sdk` and `langsmith`, and the Runtime's zip carries it, but at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and FastAPI's `ORJSONResponse` call it there, and the Runtime uses none of them. A test now fails if our code or the Runtime's environment takes up one of them; a dependency's new version that starts calling orjson on its own would still pass it. GitHub lists the four advisories as unreviewed, so no Dependabot alert or security update will come with a fix; on 2027-01-15 the scan fails again and we decide again ([ADR-0010](docs/adr/0010-gate-merges-on-advisories.md), [#233]).
 
 ### Changed
@@ -340,6 +341,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
 [#224]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/224
 [#230]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/230
+[#232]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/232
 [#233]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/233
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c

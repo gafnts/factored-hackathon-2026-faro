@@ -19,11 +19,19 @@ repos:
     hooks:
       - id: terraform_fmt
       - id: terraform_validate
+        # Only the roots are initialized, read-only against their locks, and infra/ validates the modules it calls. A
+        # module initialized in its own folder has no lock, and takes the registry's newest provider (ADR-0008).
+        files: ^infra/((dataset|iam)/)?([^/]+\.tf|\.terraform\.lock\.hcl)$
         args:
           - --tf-init-args=-backend=false
+          - --tf-init-args=-lockfile=readonly
           - --env-vars=AWS_REGION=us-east-1
-          # Parallel inits can collide on the provider cache CI sets.
+          # A stale .terraform (a module newly called, a provider the lock moved past) is cleared and initialized again.
+          # It stays the first --hook-config: the hook doesn't recognize this flag after another one.
           - --hook-config=--retry-once-with-cleanup=true
+          # One root at a time, since they share the provider cache CI sets, and an init that fails is tried once: with
+          # that cache set, the hook otherwise takes any failure for a race and tries ten times.
+          - --hook-config=--parallelism-limit=1
         stages: [pre-push]
       - id: terraform_tflint
         args:
