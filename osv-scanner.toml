@@ -1,1 +1,21 @@
 # Advisories we accept until a date (ADR-0010). Each needs a reason and an ignoreUntil at most 90 days away.
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4403"
+ignoreUntil = 2027-01-15
+reason = "orjson's key substitution through hash collisions needs an attacker's JSON keys given to loads(); at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and ORJSONResponse call it in the Runtime's zip, and our code takes up none of them (a test checks); no release fixes it"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4404"
+ignoreUntil = 2027-01-15
+reason = "orjson's heap overflow in dumps() needs an attacker's strings followed by numbers, in a list or a tuple, given to it; at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and ORJSONResponse call it in the Runtime's zip, and our code takes up none of them (a test checks); no release fixes it"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4405"
+ignoreUntil = 2027-01-15
+reason = "orjson's use-after-free in loads() needs our own code to pass it a released memoryview; at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and ORJSONResponse call it in the Runtime's zip, and our code takes up none of them (a test checks); no release fixes it"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4406"
+ignoreUntil = 2027-01-15
+reason = "orjson's heap overflow in dumps() needs an attacker's nested arrays given to it; at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and ORJSONResponse call it in the Runtime's zip, and our code takes up none of them (a test checks); no release fixes it"
