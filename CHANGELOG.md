@@ -6,6 +6,10 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Security
+
+- orjson 3.12.0's four advisories are accepted until 2027-01-15, since no release fixes them: a key substitution through hash collisions in `loads()` ([PYSEC-2026-4403]), two heap overflows in `dumps()` ([PYSEC-2026-4404], [PYSEC-2026-4406]), and a use-after-free in `loads()` on a released memoryview ([PYSEC-2026-4405]). orjson comes in through `langgraph-sdk` and `langsmith`, and the Runtime's zip carries it, but at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and FastAPI's `ORJSONResponse` call it there, and the Runtime uses none of them. A test now fails if our code or the Runtime's environment takes up one of them; a dependency's new version that starts calling orjson on its own would still pass it. GitHub lists the four advisories as unreviewed, so no Dependabot alert or security update will come with a fix; on 2027-01-15 the scan fails again and we decide again ([ADR-0010](docs/adr/0010-gate-merges-on-advisories.md), [#233]).
+
 ### Changed
 
 - The limitations say that the agent follows version 6 of a policy now at version 7, and what a visitor can meet for it: the eleven situations the agent fails (D-018 to D-024), the fixed replies version 7 reworded, and a handoff summary that can name a card its verified facts don't hold. They also say that no work on the agent is planned, since the iteration that would have brought the agent to version 7 was closed on 2026-12-10 without being run ([#230]).
@@ -336,6 +340,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#221]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/221
 [#224]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/224
 [#230]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/230
+[#233]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/233
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
@@ -351,3 +356,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [GHSA-c859-jr93-m5j4]: https://github.com/advisories/GHSA-c859-jr93-m5j4
 [GHSA-3924-r96c-gp9w]: https://github.com/advisories/GHSA-3924-r96c-gp9w
 [GHSA-22wc-j8c9-7gxg]: https://github.com/advisories/GHSA-22wc-j8c9-7gxg
+[PYSEC-2026-4403]: https://osv.dev/PYSEC-2026-4403
+[PYSEC-2026-4404]: https://osv.dev/PYSEC-2026-4404
+[PYSEC-2026-4405]: https://osv.dev/PYSEC-2026-4405
+[PYSEC-2026-4406]: https://osv.dev/PYSEC-2026-4406
