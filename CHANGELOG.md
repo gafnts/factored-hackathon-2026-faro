@@ -6,6 +6,12 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+## [1.15.1] - 2026-12-19 (Promotion 23)
+
+### Security
+
+- Vite 8.3.8 fixes a dev server that, on a crafted request, reads files outside the project or runs code ([GHSA-p4f5-76q4-ffq7], critical): it built two virtual modules from the request's URL without escaping it. The flaw needs a dev server open to the network, and ours listens on `localhost` only. Vite brings rolldown 1.2.19 and PostCSS 8.5.35, so the site's scripts are rebuilt: the minifier writes some expressions in an equivalent form, and the helper that preloads a stylesheet now removes its listeners once it loads or fails ([#240]).
+
 ## [1.15.0] - 2026-12-15 (Promotion 22)
 
 ### Security
@@ -266,6 +272,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judged.
 
+[1.15.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.15.1
 [1.15.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.15.0
 [1.14.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.14.0
 [1.13.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.1
@@ -348,6 +355,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#232]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/232
 [#233]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/233
 [#235]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/235
+[#240]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/240
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
@@ -364,6 +372,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [GHSA-3924-r96c-gp9w]: https://github.com/advisories/GHSA-3924-r96c-gp9w
 [GHSA-22wc-j8c9-7gxg]: https://github.com/advisories/GHSA-22wc-j8c9-7gxg
 [GHSA-rfgr-cjwv-66j6]: https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+[GHSA-p4f5-76q4-ffq7]: https://github.com/advisories/GHSA-p4f5-76q4-ffq7
 [PYSEC-2026-4403]: https://osv.dev/PYSEC-2026-4403
 [PYSEC-2026-4404]: https://osv.dev/PYSEC-2026-4404
 [PYSEC-2026-4405]: https://osv.dev/PYSEC-2026-4405
