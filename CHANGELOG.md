@@ -6,6 +6,8 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+## [1.15.1] - 2026-12-19 (Promotion 23)
+
 ### Security
 
 - Vite 8.3.8 fixes a dev server that, on a crafted request, reads files outside the project or runs code ([GHSA-p4f5-76q4-ffq7], critical): it built two virtual modules from the request's URL without escaping it. The flaw needs a dev server open to the network, and ours listens on `localhost` only. Vite brings rolldown 1.2.19 and PostCSS 8.5.35, so the site's scripts are rebuilt: the minifier writes some expressions in an equivalent form, and the helper that preloads a stylesheet now removes its listeners once it loads or fails ([#240]).
@@ -270,6 +272,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judged.
 
+[1.15.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.15.1
 [1.15.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.15.0
 [1.14.0]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.14.0
 [1.13.1]: https://github.com/gafnts/factored-hackathon-2026-faro/releases/tag/v1.13.1
