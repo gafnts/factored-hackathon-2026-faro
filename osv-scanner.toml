@@ -19,3 +19,8 @@ reason = "orjson's use-after-free in loads() needs our own code to pass it a rel
 id = "PYSEC-2026-4406"
 ignoreUntil = 2027-01-15
 reason = "orjson's heap overflow in dumps() needs an attacker's nested arrays given to it; at the locked versions only LangSmith's tracing, a LangGraph SDK client, the Valkey savers and ORJSONResponse call it in the Runtime's zip, and our code takes up none of them (a test checks); no release fixes it"
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-15
+reason = "Pillow's crash needs an ImageMath divide or modulo of an image's pixels by -1; at the locked versions no installed package but Pillow itself names ImageMath, nor does our code (a test checks), and Pillow comes in only through matplotlib, for the analysis reports, in no zip we deploy; no release fixes it yet (the fix is merged for 13.1.0, due 2027-01-02)"
