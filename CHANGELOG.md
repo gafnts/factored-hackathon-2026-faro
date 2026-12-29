@@ -6,6 +6,10 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 
 ## Unreleased
 
+### Security
+
+- parse5 8.1.1 fixes a crash on two consecutive low surrogates ([GHSA-wp8c-jm64-5g84], high), and sqlparse 0.6.1 a code injection in the PHP snippets it can generate ([GHSA-xmww-55xg-h3vc], moderate). parse5 comes in only through jsdom, which the web app's tests run in, and brings entities 9.0.0; sqlparse comes in only through dbt, which never generates PHP. The site's files and the zips are unchanged ([#245]).
+
 ## [1.15.1] - 2026-12-19 (Promotion 23)
 
 ### Security
@@ -356,6 +360,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [#233]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/233
 [#235]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/235
 [#240]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/240
+[#245]: https://github.com/gafnts/factored-hackathon-2026-faro/pull/245
 [GHSA-6q48-6c7w-9gw2]: https://github.com/advisories/GHSA-6q48-6c7w-9gw2
 [GHSA-3fx2-cqw9-xr3c]: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
 [GHSA-68fv-2mgg-jv7q]: https://github.com/advisories/GHSA-68fv-2mgg-jv7q
@@ -373,6 +378,8 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [GHSA-22wc-j8c9-7gxg]: https://github.com/advisories/GHSA-22wc-j8c9-7gxg
 [GHSA-rfgr-cjwv-66j6]: https://github.com/advisories/GHSA-rfgr-cjwv-66j6
 [GHSA-p4f5-76q4-ffq7]: https://github.com/advisories/GHSA-p4f5-76q4-ffq7
+[GHSA-wp8c-jm64-5g84]: https://github.com/advisories/GHSA-wp8c-jm64-5g84
+[GHSA-xmww-55xg-h3vc]: https://github.com/advisories/GHSA-xmww-55xg-h3vc
 [PYSEC-2026-4403]: https://osv.dev/PYSEC-2026-4403
 [PYSEC-2026-4404]: https://osv.dev/PYSEC-2026-4404
 [PYSEC-2026-4405]: https://osv.dev/PYSEC-2026-4405
