@@ -15,6 +15,9 @@ ORJSON_CALLERS = re.compile(
     r"orjson|ORJSON|langsmith|LANGSMITH_|LANGCHAIN_|LangChainTracer|tracing_v2_enabled|langgraph_sdk|RemoteGraph|Valkey"
 )
 
+# The module Pillow's accepted advisory is about, which no other package names at the locked versions (#244).
+IMAGE_MATH = re.compile(r"ImageMath|_imagingmath")
+
 
 def test_each_accepted_advisory_has_a_reason_and_an_end_within_90_days() -> None:
     config = tomllib.loads((ROOT / "osv-scanner.toml").read_text())
@@ -34,5 +37,15 @@ def test_the_runtime_takes_up_none_of_orjsons_callers() -> None:
         f"{path.relative_to(ROOT)}: {match.group()}"
         for path in sources
         if (match := ORJSON_CALLERS.search(path.read_text()))
+    ]
+    assert named == []
+
+
+def test_our_code_never_uses_pillows_image_math() -> None:
+    sources = [*ROOT.glob("src/**/*.py"), *ROOT.glob("pipeline/**/*.py")]
+    named = [
+        f"{path.relative_to(ROOT)}: {match.group()}"
+        for path in sources
+        if (match := IMAGE_MATH.search(path.read_text()))
     ]
     assert named == []

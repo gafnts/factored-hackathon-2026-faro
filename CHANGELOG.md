@@ -9,6 +9,7 @@ History before 2026-10-27 is in the [merged pull requests](https://github.com/ga
 ### Security
 
 - parse5 8.1.1 fixes a crash on two consecutive low surrogates ([GHSA-wp8c-jm64-5g84], high), and sqlparse 0.6.1 a code injection in the PHP snippets it can generate ([GHSA-xmww-55xg-h3vc], moderate). parse5 comes in only through jsdom, which the web app's tests run in, and brings entities 9.0.0; sqlparse comes in only through dbt, which never generates PHP. The site's files and the zips are unchanged ([#245]).
+- Pillow 13.0.0's crash on an ImageMath divide or modulo by -1 ([GHSA-rr9w-vmjp-9cg9], moderate) is accepted until 2027-01-15, since no release fixes it yet: the fix is merged for 13.1.0, due on 2027-01-02. Pillow comes in only through matplotlib, for the analysis reports, and no zip carries it. At the locked versions no installed package but Pillow itself names ImageMath, and a test now fails if our code does ([ADR-0010](docs/adr/0010-gate-merges-on-advisories.md), [#245]).
 
 ## [1.15.1] - 2026-12-19 (Promotion 23)
 
@@ -380,6 +381,7 @@ The prototype as submitted to the Factored AI & Data Hackathon 2026, and as judg
 [GHSA-p4f5-76q4-ffq7]: https://github.com/advisories/GHSA-p4f5-76q4-ffq7
 [GHSA-wp8c-jm64-5g84]: https://github.com/advisories/GHSA-wp8c-jm64-5g84
 [GHSA-xmww-55xg-h3vc]: https://github.com/advisories/GHSA-xmww-55xg-h3vc
+[GHSA-rr9w-vmjp-9cg9]: https://github.com/advisories/GHSA-rr9w-vmjp-9cg9
 [PYSEC-2026-4403]: https://osv.dev/PYSEC-2026-4403
 [PYSEC-2026-4404]: https://osv.dev/PYSEC-2026-4404
 [PYSEC-2026-4405]: https://osv.dev/PYSEC-2026-4405
