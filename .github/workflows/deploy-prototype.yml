@@ -127,7 +127,7 @@ jobs:
           name: build
           path: build
 
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN_PROTOTYPE_PLAN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -188,7 +188,7 @@ jobs:
           python -I src/faro/plan_comment.py plan.txt
           --environment "${ENV}" --result "${RESULT}" --run-url "${RUN_URL}" > comment.md
 
-      - uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+      - uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: terraform-plan-prototype
           path: comment.md
@@ -231,7 +231,7 @@ jobs:
           name: site
           path: web/dist
 
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN_PROTOTYPE }}
           aws-region: ${{ env.AWS_REGION }}
